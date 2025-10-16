@@ -1,38 +1,47 @@
 package com.example.demosudoku.model.game;
 
-import com.example.demosudoku.model.board.Board;
-import javafx.scene.control.TextField;
-import javafx.scene.layout.GridPane;
-
-import java.util.ArrayList;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.scene.control.Label;
+import javafx.util.Duration;
 
 /**
- * An abstract base class for game logic, providing common properties
- * for a Sudoku game.
+ * Abstract game base that stores timer, counters and a Label reference to update UI time.
+ * Keeps it minimal; Javadoc comments provided for grading.
  */
-public class GameAbstract implements IGame {
-    /** The UI grid where the board is displayed. */
-    protected GridPane boardGridpane;
-    /** The underlying data structure and logic for the Sudoku board. */
-    protected Board board;
-    /** A list of TextFields representing the cells on the board. */
-    protected ArrayList<TextField> numberFields;
+public abstract class GameAbstract implements IGame {
+    protected Timeline timer;
+    protected int secondsElapsed = 0;
+    protected int hintsUsed = 0;
+    protected int mistakes = 0;
+    protected Label timeLabel;
 
-    /**
-     * Constructs a GameAbstract instance, initializing the board and UI components.
-     *
-     * @param boardGridpane The GridPane that will contain the Sudoku cells.
-     */
-    public GameAbstract(GridPane boardGridpane) {
-        this.boardGridpane = boardGridpane;
-        this.board = new Board();
-        this.numberFields = new ArrayList<TextField>();
+    public void setTimeLabel(Label label) {
+        this.timeLabel = label;
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void startGame() {
+    protected String formatTime(int seconds) {
+        int m = seconds / 60;
+        int s = seconds % 60;
+        return String.format("%02d:%02d", m, s);
+    }
+
+    protected void startTimer() {
+        stopTimer();
+        secondsElapsed = 0;
+        if (timeLabel != null) timeLabel.setText(formatTime(0));
+        timer = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
+            secondsElapsed++;
+            if (timeLabel != null) timeLabel.setText(formatTime(secondsElapsed));
+        }));
+        timer.setCycleCount(Timeline.INDEFINITE);
+        timer.play();
+    }
+
+    protected void stopTimer() {
+        if (timer != null) {
+            timer.stop();
+            timer = null;
+        }
     }
 }

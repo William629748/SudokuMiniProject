@@ -30,12 +30,17 @@ public class SudokuGameStage extends Stage {
         controller = loader.getController();
 
         Scene scene = new Scene(root);
+        scene.getStylesheets().add(
+                getClass().getResource("/com/example/demosudoku/style/sudoku-style.css").toExternalForm()
+        );
+
         setScene(scene);
         setTitle("Sudoku");
         setResizable(false);
         getIcons().add(
                 new Image(String.valueOf(getClass().getResource("/com/example/demosudoku/Images/favicon.png")))
         );
+
         show();
     }
 
